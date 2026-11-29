@@ -168,7 +168,29 @@
   :bind
   (("C-," . embark-act)
    (:map minibuffer-mode-map
-         ("M-," . embark-become))))
+         ("M-," . embark-become)))
+  :config
+  (defun embark-identifier-git-commit (type target)
+    "Recognize TARGET as a commit in `default-directory', or keep TYPE."
+    (if (and (string-match-p "\\`[[:xdigit:]]\\{7,64\\}\\'" target)
+             (require 'magit-git)
+             (magit-commit-p target))
+        (cons 'git-commit target)
+      (cons type target)))
+
+  (defvar embark-git-commit-map
+    (let ((map (make-sparse-keymap)))
+      (set-keymap-parent map embark-identifier-map)
+      (define-key map (kbd "m") #'magit-show-commit)
+      map)
+    "Embark actions for Git commits, including ordinary identifier actions.")
+
+  (add-to-list 'embark-transformer-alist
+               '(identifier . embark-identifier-git-commit))
+  (add-to-list 'embark-keymap-alist '(git-commit . embark-git-commit-map))
+  ;; Make Magit read Embark's target instead of guessing a revision at point.
+  (add-to-list 'embark-pre-action-hooks
+               '(magit-show-commit embark--universal-argument)))
 
 (use-package embark-consult)
 
