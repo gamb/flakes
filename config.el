@@ -341,9 +341,6 @@
            (this-command . (magit-status
                             magit-project-status
                             project-switch-project)))
-      (display-buffer-full-frame))
-     ((and (derived-mode . org-agenda-mode)
-           (this-command . org-agenda))
       (display-buffer-full-frame)))))
 
 (use-package magit
@@ -618,6 +615,7 @@ first occurance (not ARGth occurance)."
   ;; NB. since completion doesn't work within :custom macro, try using tempel templates
   :custom
   (org-agenda-files '("~/Documents/Pitch"))
+  (org-agenda-window-setup 'only-window)
   (org-agenda-restore-windows-after-quit t)
   :bind
   (("C-c a" . org-agenda)))
