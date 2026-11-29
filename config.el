@@ -590,6 +590,30 @@ first occurance (not ARGth occurance)."
   ((:map org-mode-map
 	 ("C-k" . org-archive-subtree))))
 
+(use-package org-capture
+  :bind
+  ("M-m" . org-capture)
+  :custom
+  (org-capture-templates
+   '(("t" "Task" entry (file org-default-notes-file)
+      "* TODO %?\n%U\n%a\n"
+      :empty-lines 1)
+     ("h" "Habit" entry (file org-default-notes-file)
+      "* HABIT %?\nSCHEDULED: <%<%Y-%m-%d %a> .+1d>\n:PROPERTIES:\n:STYLE: habit\n:END:\n"
+      :empty-lines 1)
+     ("v" "View default notes" entry (file org-default-notes-file))))
+  :config
+  (defun org-capture-with-notes (capture &optional goto keys)
+    "Handle the notes menu item before calling CAPTURE with GOTO and KEYS."
+    (if (or org-capture-entry (equal goto '(16)))
+        (funcall capture goto keys)
+      (let ((entry (org-capture-select-template keys)))
+        (if (equal (car-safe entry) "v")
+            (find-file org-default-notes-file)
+          (let ((org-capture-entry entry))
+            (funcall capture goto (if (consp entry) (car entry) keys)))))))
+  (advice-add 'org-capture :around #'org-capture-with-notes))
+
 (use-package org-agenda
   ;; NB. since completion doesn't work within :custom macro, try using tempel templates
   :custom
@@ -603,8 +627,6 @@ first occurance (not ARGth occurance)."
   (org-habit-show-habits t))
 
 (use-package org-roam
-  :bind
-  ("M-m" . org-roam-node-find)
   :config
 
     (setq org-roam-capture-templates
