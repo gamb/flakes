@@ -65,6 +65,7 @@
                                       large
                                     small))))
   :custom-face
+  (variable-pitch ((t (:family "Inter Variable"))))
   (mode-line ((t (:weight light :background "grey90" :box nil))))
   (mode-line-inactive ((t (:weight light :background "grey95" :box nil))))
   (fringe ((t (:background nil)))))
