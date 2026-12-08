@@ -455,6 +455,18 @@
   (:map j-mode-map
 	("M-RET" . j-console-execute-line)))
 
+(use-package uiua-mode
+  :mode "\\.ua\\'"
+  :hook
+  (uiua-mode . eglot-ensure)
+  :bind
+  ("M-<RET>" . uiua-run-buffer)
+  :config
+  ;; uiua-mode already enables formatting on save via `uiua fmt --io'.
+  (with-eval-after-load 'eglot
+    (add-to-list 'eglot-server-programs
+                 '(uiua-mode . ("uiua" "lsp")))))
+
 (defcustom prettier-executable (executable-find "prettier")
   "Prettier executable."
   :type 'string
