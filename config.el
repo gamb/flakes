@@ -257,6 +257,11 @@
   :custom
   (eglot-connect-timeout 3000)
   :config
+  ;; Keep hints out of the source buffer; ElDoc still uses the echo area.
+  (add-to-list 'eglot-ignored-server-capabilities :inlayHintProvider)
+  (if (boundp 'refactor-indications)
+      (setq refactor-indications '(eldoc-hint))
+    (setq eglot-code-action-indications '(eldoc-hint)))
   ;; NB. https://www.reddit.com/r/emacs/comments/1c898xg/comment/l1331u8
   ;; (setq-default eglot-workspace-configuration
   ;;             '(:completions
